@@ -1,42 +1,54 @@
 package com.qtree.userapp;
 
+import com.qtree.userapp.models.UserModel;
 import org.springframework.beans.factory.annotation.Autowired;
+import org.springframework.http.HttpHeaders;
+import org.springframework.http.HttpStatus;
+import org.springframework.http.ResponseEntity;
 import org.springframework.web.bind.annotation.*;
 
+import java.util.List;
+
 @RestController
-@RequestMapping("/user")
+@RequestMapping("/api")
 public class UserController {
     @Autowired
     private UserService userService;
 
-    @GetMapping("")
-    String display(){
-        userService.printUsers();
-        return "Hello world";
-    }
-
-    @GetMapping("/{id}")
-    String getUserById(@PathVariable int id){
-        return "user id: " + id;
-    }
-
-    @PostMapping("/createparams")
-    String getUserByParams(@RequestParam String name, @RequestParam String password){
-        return "user name: " + name + " password: " + password;
-    }
-
     @PostMapping("/create")
-    String createUser(@RequestBody String body){
-        return "body" + body;
+    ResponseEntity<UserModel> createUser(@RequestBody UserModel user){
+        return new ResponseEntity<>(userService.createUser(user), HttpStatus.CREATED);
     }
 
-    @PutMapping("/{id}")
-    String updateUser(@PathVariable int id){
-        return "update id: " + id;
+    @GetMapping("/users")
+    ResponseEntity<List<UserModel>> getAllUsers(){
+        try{
+            return new ResponseEntity<>(userService.getAllUsers(), HttpStatus.OK);
+        }catch(Exception e){
+            return new ResponseEntity<>((List<UserModel>) null, HttpStatus.NOT_FOUND);
+        }
     }
 
-    @DeleteMapping("/{id}")
-    String deleteUser(@PathVariable int id){
-        return "delete id: " + id;
+    @GetMapping("/users/{id}")
+    ResponseEntity<UserModel> getAllUsers(@PathVariable Long id){
+        try{
+            return new ResponseEntity<>(userService.getUserById(id), HttpStatus.OK);
+        }catch(Exception e){
+            return new ResponseEntity<>((HttpHeaders) null, HttpStatus.NOT_FOUND);
+        }
+    }
+
+    @PutMapping("/edit/{id}")
+    ResponseEntity<UserModel> editUser(@PathVariable Long id, @RequestBody UserModel user){
+        try{
+            return new ResponseEntity<>(userService.updateUser(id, user), HttpStatus.OK);
+        }catch(Exception e){
+            return new ResponseEntity<>((HttpHeaders) null, HttpStatus.NOT_FOUND);
+        }
+    }
+
+    @DeleteMapping("/delete/{id}")
+    void deleteUser(@PathVariable Long id){
+            userService.deleteUser(id);
     }
 }
